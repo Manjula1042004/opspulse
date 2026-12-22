@@ -1,32 +1,25 @@
-require('dotenv').config();         // load values from .env
-const express = require('express');
-const cors = require('cors');
+require('dotenv').config({ quiet: true });
+const http = require('http');
+const app = require('./app');
 const connectDB = require('./config/db');
+const { initSocket } = require('./services/socket');
+const { startScheduler } = require('./services/scheduler');
 
-const app = express();
-app.use(cors());
-app.use(express.json());
+async function start() {
+  if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+    throw new Error('MONGO_URI and JWT_SECRET must be set in backend/.env');
+  }
+  await connectDB();
 
-app.get('/api/health', (req, res) => {
-  res.json({ message: 'OpsPulse server is running' });
+  const server = http.createServer(app);
+  initSocket(server);
+  startScheduler();
+
+  const port = process.env.PORT || 5000;
+  server.listen(port, () => console.log(`Server on http://localhost:${port}`));
+}
+
+start().catch((error) => {
+  console.error('Server failed to start:', error.message);
+  process.exit(1);
 });
-
-app.use('/api/auth', require('./routes/authRoutes'));
-
-// Catches unexpected errors so users get a clean message
-app.use((error, req, res, next) => {
-  console.error(error.message);
-  res.status(error.status || 500).json({ message: 'Something went wrong' });
-});
-
-// Start the server only after the database connects
-connectDB()
-  .then(() => {
-    app.listen(process.env.PORT, () =>
-      console.log(`Server on http://localhost:${process.env.PORT}`)
-    );
-  })
-  .catch((error) => {
-    console.error('Database connection failed:', error.message);
-    process.exit(1);
-  });

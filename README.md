@@ -1,1 +1,122 @@
-# opspulse
+# OpsPulse
+
+A website uptime monitor with incident management, built with the MERN stack.
+
+**Problem:** small teams and students often learn that their website is down only when users complain. OpsPulse checks each site every minute, opens an incident after repeated failures and tracks it until recovery.
+
+## Features
+
+- Register and log in (JWT, bcrypt-hashed passwords)
+- Add, edit, pause, resume and delete monitors
+- Automatic check every minute, plus "Check now"
+- Incident opened after 3 failures in a row, resolved automatically on recovery
+- Incident workflow: Open → Acknowledged → Resolved, with notes
+- 24-hour uptime percentage and response-time chart
+- Live dashboard updates (Socket.io)
+- Public status page that hides URLs and notes
+- Input validation, central error handling and private-address blocking
+
+## Technologies
+
+React, React Router, Vite, Node.js, Express, MongoDB (Mongoose), Socket.io, node-cron, `node:test`, Supertest, GitHub Actions
+
+## Architecture
+
+```
+React app  ──HTTP──▶  Express routes ─▶ controllers ─▶ models ─▶ MongoDB
+    ▲                                        │
+    └────────── Socket.io "changed" ◀── services (scheduler → pinger → checker → incidents)
+```
+
+```
+backend/src
+  config/       database connection
+  routes/       URL to controller mapping
+  controllers/  request validation and responses
+  services/     checking, incidents, scheduling, real-time updates
+  models/       Mongoose schemas
+  middleware/   authentication and error handling
+  utils/        URL safety check
+frontend/src
+  api/ components/ context/ hooks/ pages/ utils/
+```
+
+## Setup
+
+Requirements: Node.js 22 or later and a MongoDB database (Atlas free tier works).
+
+```
+cd backend
+npm install
+```
+
+Copy `backend/.env.example` to `backend/.env` and fill in your values. Then:
+
+```
+cd ../frontend
+npm install
+```
+
+The frontend uses `http://localhost:5000` by default. To change it, copy `frontend/.env.example` to `frontend/.env`.
+
+## Run
+
+Use two terminals:
+
+```
+cd backend
+npm run dev
+```
+
+```
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173
+
+To see an incident, add `https://httpbin.org/status/500` and click **Check now** three times.
+
+## Test
+
+```
+cd backend
+npm test
+```
+
+Tests use a separate `opspulse_test` database, which is cleared on each run.
+
+## Screenshots
+
+Demo data is shown.
+
+![Login](docs/login.png)
+![Dashboard](docs/dashboard.png)
+![Monitor details](docs/monitor.png)
+![Status page](docs/status.png)
+
+## Design decisions
+
+- **Three failures before an incident:** avoids false alarms from one network glitch.
+- **SSRF protection:** private and internal addresses are rejected, including after redirects.
+- **One open incident per monitor:** enforced by a database index, not only by code.
+
+## Known limitations
+
+- The address check and the request resolve DNS separately, so DNS rebinding is not fully prevented.
+- The scheduler runs inside the API process, so running several instances would duplicate checks.
+- Free hosting that sleeps will pause monitoring.
+- No email or SMS alerts.
+- No login rate limiting or password reset.
+- The login token is kept in browser local storage.
+- Frontend has no automated tests.
+
+## AI development experience
+
+The initial code was generated with Claude (Anthropic). I set up the environment, ran and checked the application, and used Code0 (CodeZero) for the tasks below.
+
+| # | Task | How Code0 helped | What I verified | Outcome |
+|---|------|------------------|-----------------|---------|
+| 1 | Folder structure | Suggested backend and frontend folders and explained each | Compared it with the assignment requirements | Used as the project layout |
+| 2 | _to fill in_ | | | |
+| 3 | _to fill in_ | | | |
