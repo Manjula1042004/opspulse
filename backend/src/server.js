@@ -11,6 +11,14 @@ app.get('/api/health', (req, res) => {
   res.json({ message: 'OpsPulse server is running' });
 });
 
+app.use('/api/auth', require('./routes/authRoutes'));
+
+// Catches unexpected errors so users get a clean message
+app.use((error, req, res, next) => {
+  console.error(error.message);
+  res.status(error.status || 500).json({ message: 'Something went wrong' });
+});
+
 // Start the server only after the database connects
 connectDB()
   .then(() => {
