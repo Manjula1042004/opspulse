@@ -19,12 +19,12 @@ OpsPulse is a website uptime monitor with incident management, built with the ME
 
 ## ✨ Features
 
-<table><tr><td width="33%" align="center"><h3>⚡</h3><b>Live dashboard</b><br><sub>Status changes appear without refreshing</sub></td><td width="33%" align="center"><h3>🔔</h3><b>Smart incidents</b><br><sub>Opens after 3 failures, resolves on recovery</sub></td><td width="33%" align="center"><h3>📈</h3><b>Uptime history</b><br><sub>24-hour and 7-day uptime with charts</sub></td></tr><tr><td width="33%" align="center"><h3>📝</h3><b>Incident workflow</b><br><sub>Open → Acknowledged → Resolved, with notes</sub></td><td width="33%" align="center"><h3>🌐</h3><b>Status page</b><br><sub>Public page that hides URLs and notes</sub></td><td width="33%" align="center"><h3>📣</h3><b>Team alerts</b><br><sub>In-app pop-ups, Discord or Slack</sub></td></tr><tr><td width="33%" align="center"><h3>🔐</h3><b>Secure login</b><br><sub>Email or Google, with rate limiting</sub></td><td width="33%" align="center"><h3>🛡️</h3><b>Safe checks</b><br><sub>Private addresses are blocked</sub></td><td width="33%" align="center"><h3>⌨️</h3><b>Quick search</b><br><sub>Press Ctrl+K to jump anywhere</sub></td></tr></table>
+<table><tr><td width="33%" align="center"><h3>⚡</h3><b>Live dashboard</b><br><sub>Status changes appear without refreshing</sub></td><td width="33%" align="center"><h3>🔔</h3><b>Smart incidents</b><br><sub>Opens after 3 failures, resolves on recovery</sub></td><td width="33%" align="center"><h3>📈</h3><b>Uptime history</b><br><sub>24-hour and 7-day uptime with charts</sub></td></tr><tr><td width="33%" align="center"><h3>📝</h3><b>Incident workflow</b><br><sub>Open → Acknowledged → Resolved, with notes</sub></td><td width="33%" align="center"><h3>🌐</h3><b>Status page</b><br><sub>Public page that hides URLs and notes</sub></td><td width="33%" align="center"><h3>📣</h3><b>Team alerts</b><br><sub>In-app pop-ups, Discord or Slack</sub></td></tr><tr><td width="33%" align="center"><h3>🔐</h3><b>Secure login</b><br><sub>Email login, with rate limiting</sub></td><td width="33%" align="center"><h3>🛡️</h3><b>Safe checks</b><br><sub>Private addresses are blocked</sub></td><td width="33%" align="center"><h3>⌨️</h3><b>Quick search</b><br><sub>Press Ctrl+K to jump anywhere</sub></td></tr></table>
 
 <details>
 <summary><b>Full feature list</b></summary>
 
-- Register and log in with email 
+- Register and log in with email (JWT, bcrypt)
 - Login rate limiting
 - Add, edit, pause, resume and delete monitors
 - Automatic check every minute, plus "Check now"
@@ -136,16 +136,6 @@ Open http://localhost:5173
 
 To see an incident, add `https://httpbin.org/status/500` and click **Check now** three times.
 
-<details>
-<summary><b>Google sign-in (optional)</b></summary>
-
-1. In [Google Cloud Console](https://console.cloud.google.com), create a project and configure the OAuth consent screen (External).
-2. Create an OAuth client of type **Web application**.
-3. Add `http://localhost` and `http://localhost:5173` as authorised JavaScript origins.
-4. Put the client ID in `backend/.env` as `GOOGLE_CLIENT_ID` and in `frontend/.env` as `VITE_GOOGLE_CLIENT_ID`, then restart both.
-
-</details>
-
 <img src="docs/divider.svg" width="100%" alt="">
 
 ## 🧪 Testing
@@ -189,6 +179,7 @@ GitHub Actions runs both sets of tests and builds the frontend on every push.
 > - Deleting a monitor removes its data in separate steps, without a database transaction.
 > - A pause request with a value that is not true or false is ignored instead of rejected.
 > - Frontend tests cover only the formatting helpers.
+> - Discord and Slack alerts have not been tested with a live webhook.
 
 <img src="docs/divider.svg" width="100%" alt="">
 
