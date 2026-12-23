@@ -1,0 +1,10 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' width='1000' height='300'>
+<defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#0b1022'/><stop offset='1' stop-color='#2a1456'/></linearGradient>
+<linearGradient id='l' x1='0' x2='1'><stop offset='0' stop-color='#22d3ee'/><stop offset='1' stop-color='#a78bfa'/></linearGradient></defs>
+<style>.p{stroke-dasharray:1600;animation:draw 5s linear infinite}@keyframes draw{0%{stroke-dashoffset:1600}70%,100%{stroke-dashoffset:0}}.d{animation:blink 1.6s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}</style>
+<rect width='1000' height='300' rx='20' fill='url(#bg)'/>
+<text x='500' y='105' text-anchor='middle' fill='#fff' font-size='64' font-weight='800' font-family='Segoe UI,Helvetica,Arial,sans-serif'>OpsPulse</text>
+<text x='500' y='148' text-anchor='middle' fill='#c7d2fe' font-size='22' font-family='Segoe UI,Helvetica,Arial,sans-serif'>Know your site is down before your users do</text>
+<path class='p' fill='none' stroke='url(#l)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' d='M40 225H260L285 195L315 265L345 180L372 225H600L625 200L655 255L682 225H960'/>
+<circle class='d' cx='40' cy='40' r='7' fill='#34d399'/><text x='56' y='45' fill='#a7f3d0' font-size='15' font-family='Segoe UI,Helvetica,Arial,sans-serif'>Uptime monitoring and incident management</text>
+</svg>
