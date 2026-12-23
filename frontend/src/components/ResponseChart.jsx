@@ -1,4 +1,4 @@
-// A small SVG line chart, so no chart library is needed
+// A small SVG area chart, so no chart library is needed
 export default function ResponseChart({ checks }) {
   if (checks.length < 2) return <p className="muted">The chart appears after two checks.</p>;
 
@@ -10,7 +10,14 @@ export default function ResponseChart({ checks }) {
   return (
     <figure className="chart">
       <svg viewBox="-6 0 612 160" role="img" aria-label="Response time of recent checks">
-        <line x1="0" y1="150" x2="600" y2="150" className="axis" />
+        <defs>
+          <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#6366f1" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#6366f1" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[15, 60, 105, 150].map((line) => <line key={line} x1="0" y1={line} x2="600" y2={line} className="axis" />)}
+        <polygon points={`0,150 ${points} 600,150`} fill="url(#area)" />
         <polyline points={points} className="line" />
         {checks.map((c, i) => (
           <circle key={c._id} cx={x(i)} cy={y(c.responseTime)} r="3.5" className={c.isUp ? 'dot' : 'dot failed'}>

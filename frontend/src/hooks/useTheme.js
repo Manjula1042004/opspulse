@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 export function useTheme() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem('opspulse_theme') ||
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      'dark'
   );
 
   useEffect(() => {

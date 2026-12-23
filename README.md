@@ -17,7 +17,8 @@ A website uptime monitor with incident management, built with the MERN stack.
 - Public status page that hides URLs and notes
 - Check interval of 1, 5 or 15 minutes per monitor
 - Pop-up alerts in the app, plus Discord or Slack webhook alerts
-- Uptime bars, search, status filter and average response time
+- Uptime bars, search, status filter, success rate and average response time
+- Home page, response-time trend, recent activity feed and `Ctrl+K` quick search
 - CSV export of incidents
 - Settings page, light and dark mode, mobile layout
 - Input validation, central error handling and private-address blocking
@@ -97,7 +98,14 @@ cd backend
 npm test
 ```
 
-Tests use a separate `opspulse_test` database, which is cleared on each run.
+Backend tests use a separate `opspulse_test` database, which is cleared on each run.
+
+```
+cd frontend
+npm test
+```
+
+GitHub Actions runs both sets of tests and builds the frontend on every push.
 
 ## Screenshots
 
@@ -125,14 +133,18 @@ Demo data is shown.
 - Failed webhook alerts are not retried.
 - The dashboard runs one history query per monitor, which would need optimising for many monitors.
 - The login token is kept in browser local storage.
+- Deleting a monitor removes its data in separate steps, without a database transaction.
+- A pause request with a value that is not true or false is ignored instead of rejected.
 - Frontend tests cover only the formatting helpers.
 
 ## AI development experience
 
-The initial code was generated with Claude (Anthropic). I set up the environment, ran and checked the application, and used Code0 (CodeZero) for the tasks below.
+The initial code and UI design were generated with Claude (Anthropic). I set up the environment, ran the application, and used Code0 (CodeZero) to understand, review and test it. I did not accept its answers without checking them against the code, with Claude's help.
 
-| # | Task | How Code0 helped | What I verified | Outcome |
-|---|------|------------------|-----------------|---------|
-| 1 | Folder structure | Suggested backend and frontend folders and explained each | Compared it with the assignment requirements | Used as the project layout |
-| 2 | _to fill in_ | | | |
-| 3 | _to fill in_ | | | |
+| # | Task given to Code0 | How it helped | What was checked | Outcome |
+|---|---------------------|---------------|------------------|---------|
+| 1 | Suggest a folder structure | Proposed backend and frontend folders and explained each one | Compared it with the project files. The project keeps `app.js` separate from `server.js` so tests can use the app | Folder layout matches the suggestion |
+| 2 | Explain `services/checker.js` and list edge cases | Explained the check flow: three failures, recovery, no duplicate incidents, ignored old results | Compared each point with the code and the three-failure test | Helped me understand the core logic |
+| 3 | Review `monitorController.js` for bugs and security | Reported five issues, including DNS rebinding and deletion without a transaction | Read the controller, model and error handler. Invalid `interval` values are already rejected by the database schema | Real gaps are listed under Known limitations |
+| 4 | Suggest one missing API test | Proposed a pause and resume test and said resuming does not reset the status | The status is already reset when a monitor is paused, so that explanation was inaccurate | Did not treat it as a bug |
+| 5 | Review `useLiveData.js` for extra requests and leaks | Pointed out duplicate reloads and updates from unfinished requests | Read the hook and where it is used | The hook now ignores out-of-date responses. Duplicate reloads remain |

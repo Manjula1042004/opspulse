@@ -1,12 +1,15 @@
 import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import GoogleButton, { googleEnabled } from '../components/GoogleButton.jsx';
+import Icon from '../components/Icon.jsx';
 import Logo from '../components/Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function AuthPage() {
   const { signIn, signInWithGoogle } = useAuth();
-  const [mode, setMode] = useState('login');
+  const [params] = useSearchParams();
+  const [mode, setMode] = useState(params.get('mode') === 'register' ? 'register' : 'login');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -33,9 +36,14 @@ export default function AuthPage() {
   return (
     <div className="auth">
       <section className="hero">
-        <div className="brand"><Logo /> OpsPulse</div>
+        <Link to="/" className="brand"><Logo /> OpsPulse ← Home</Link>
         <h1>Know your site is down before your users tell you.</h1>
         <p>Automatic checks every minute, incident tracking and a public status page.</p>
+        <ul className="features">
+          <li><Icon name="bolt" /> Live alerts the moment a site fails</li>
+          <li><Icon name="alert" /> Incidents with notes and a clear workflow</li>
+          <li><Icon name="globe" /> A status page you can share</li>
+        </ul>
       </section>
       <section className="auth-panel">
         <form className="card" onSubmit={submit}>
