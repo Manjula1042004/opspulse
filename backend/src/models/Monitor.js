@@ -8,6 +8,7 @@ const monitorSchema = new mongoose.Schema(
     url: { type: String, required: true, trim: true, maxlength: 500 },
     status: { type: String, enum: ['PENDING', 'UP', 'DOWN'], default: 'PENDING' },
     isPaused: { type: Boolean, default: false },
+    interval: { type: Number, enum: [1, 5, 15], default: 1 }, // minutes between checks
     failureCount: { type: Number, default: 0 },
     lastCheckedAt: Date,
     lastResponseTime: Number,

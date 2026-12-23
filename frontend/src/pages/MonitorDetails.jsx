@@ -18,7 +18,7 @@ export default function MonitorDetails() {
   const [busy, setBusy] = useState(false);
 
   if (!data) return error ? <ErrorMessage>{error}</ErrorMessage> : <p className="muted">Loading…</p>;
-  const { monitor, uptime, checks, incidents } = data;
+  const { monitor, uptime, uptime7d, checks, incidents } = data;
 
   async function run(action) {
     setBusy(true);
@@ -70,6 +70,7 @@ export default function MonitorDetails() {
 
       <div className="stats">
         <div className="card stat"><span>Uptime (24h)</span><strong>{uptime === null ? '—' : `${uptime}%`}</strong></div>
+        <div className="card stat"><span>Uptime (7 days)</span><strong>{uptime7d === null ? '—' : `${uptime7d}%`}</strong></div>
         <div className="card stat"><span>Last response</span><strong>{monitor.lastResponseTime ?? '—'}<small> ms</small></strong></div>
         <div className="card stat"><span>Failures in a row</span><strong>{monitor.failureCount}</strong></div>
         <div className="card stat"><span>Last checked</span><strong className="small">{formatDate(monitor.lastCheckedAt)}</strong></div>

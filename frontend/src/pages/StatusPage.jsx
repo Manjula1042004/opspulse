@@ -11,9 +11,16 @@ export default function StatusPage() {
   const { slug } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [updatedAt, setUpdatedAt] = useState(null);
 
   useEffect(() => {
-    const load = () => api(`/status/${slug}`).then(setData).catch((err) => setError(err.message));
+    const load = () => api(`/status/${slug}`)
+      .then((result) => {
+        setData(result);
+        setError('');
+        setUpdatedAt(new Date());
+      })
+      .catch((err) => setError(err.message));
     load();
     const timer = setInterval(load, 30000);
     return () => clearInterval(timer);
@@ -26,6 +33,7 @@ export default function StatusPage() {
   return (
     <main className="container narrow">
       <div className="brand"><Logo /> {data.owner}’s status</div>
+      {error && <ErrorMessage>Could not update. Showing results from {formatDate(updatedAt)}.</ErrorMessage>}
       <p className={`banner ${downCount ? 'bad' : 'good'}`}>
         {downCount ? `${downCount} service(s) are down` : 'No outages reported'}
       </p>

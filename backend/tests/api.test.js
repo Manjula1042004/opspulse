@@ -3,10 +3,18 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
 const request = require('supertest');
 const mongoose = require('mongoose');
+const google = require('../src/services/google');
+// Replace the call to Google before the app loads it
+google.verifyGoogleToken = async (credential) => {
+  if (!credential?.startsWith('fake:')) throw new Error('bad token');
+  const email = credential.slice(5);
+  return { googleId: `g-${email}`, email, name: 'Google User' };
+};
 const app = require('../src/app');
 const Check = require('../src/models/Check');
 const Incident = require('../src/models/Incident');
 const { recordResult } = require('../src/services/checker');
+const { isDue } = require('../src/services/scheduler');
 const { isSafeUrl } = require('../src/utils/urlSafety');
 
 // Tests use their own database, so your real data is never touched
@@ -104,6 +112,7 @@ describe('OpsPulse API', () => {
   it('reports uptime', async () => {
     const res = await request(app).get(`/api/monitors/${monitorId}`).set(as(token)).expect(200);
     assert.ok(res.body.uptime > 0 && res.body.uptime < 100);
+    assert.ok(res.body.uptime7d > 0 && res.body.uptime7d < 100);
   });
 
   it('hides data from other users', async () => {
@@ -118,6 +127,54 @@ describe('OpsPulse API', () => {
     const res = await request(app).get(`/api/status/${slug}`).expect(200);
     assert.strictEqual(res.body.monitors[0].name, 'Demo');
     assert.strictEqual(res.body.monitors[0].url, undefined);
+  });
+
+  it('signs in with Google without taking over existing accounts', async () => {
+    process.env.GOOGLE_CLIENT_ID = 'test-client';
+    const post = (credential) => request(app).post('/api/auth/google').send({ credential });
+    await post('nonsense').expect(401);
+    await post('fake:new@example.com').expect(200);
+    await post(`fake:${user.email}`).expect(409);
+    await request(app).post('/api/auth/google/link').set(as(token))
+      .send({ credential: `fake:${user.email}` }).expect(200);
+    await post(`fake:${user.email}`).expect(200);
+    await request(app).post('/api/auth/login')
+      .send({ email: 'new@example.com', password: 'anything123' }).expect(401);
+  });
+
+  it('saves settings and rejects private webhook addresses', async () => {
+    await request(app).patch('/api/auth/me').set(as(token))
+      .send({ webhookUrl: 'https://127.0.0.1/hook' }).expect(400);
+    const res = await request(app).patch('/api/auth/me').set(as(token)).send({ name: 'Renamed' }).expect(200);
+    assert.strictEqual(res.body.name, 'Renamed');
+    assert.strictEqual(res.body.password, undefined);
+  });
+
+  it('respects the check interval', async () => {
+    const res = await request(app).patch(`/api/monitors/${monitorId}`).set(as(token))
+      .send({ interval: 5 }).expect(200);
+    assert.strictEqual(res.body.interval, 5);
+    await request(app).patch(`/api/monitors/${monitorId}`).set(as(token)).send({ interval: 2 }).expect(400);
+    assert.strictEqual(isDue({ interval: 5, lastCheckedAt: new Date(Date.now() - 60000) }), false);
+    assert.strictEqual(isDue({ interval: 1, lastCheckedAt: new Date(Date.now() - 60000) }), true);
+  });
+
+  it('ignores a result for an old URL', async () => {
+    const before = await Check.countDocuments();
+    assert.strictEqual(await recordResult(monitorId, down, 'http://old.example'), null);
+    assert.strictEqual(await Check.countDocuments(), before);
+  });
+
+  it('retries sooner while confirming a failure', () => {
+    const lastCheckedAt = new Date(Date.now() - 60000);
+    assert.strictEqual(isDue({ interval: 15, failureCount: 1, lastCheckedAt }), true);
+    assert.strictEqual(isDue({ interval: 15, failureCount: 3, lastCheckedAt }), false);
+  });
+
+  it('exports incidents as CSV', async () => {
+    const res = await request(app).get('/api/incidents/export').set(as(token)).expect(200);
+    assert.ok(res.text.startsWith('Monitor,Status'));
+    assert.ok(res.text.includes('"Demo"'));
   });
 
   it('deletes a monitor and its incidents', async () => {

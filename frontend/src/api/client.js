@@ -32,3 +32,16 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (!response.ok) throw new Error(data.message || 'Request failed');
   return data;
 }
+
+// Downloads a file from a protected route
+export async function download(path, filename) {
+  const response = await fetch(`${API_URL}/api${path}`, {
+    headers: { Authorization: `Bearer ${getSession()?.token}` },
+  });
+  if (!response.ok) throw new Error('Download failed');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(await response.blob());
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}

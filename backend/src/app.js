@@ -4,6 +4,8 @@ const errorHandler = require('./middleware/errorHandler');
 
 // The Express app is kept separate from server.js so tests can use it
 const app = express();
+// Set TRUST_PROXY to the number of proxies in front of the app when deployed
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json({ limit: '10kb' }));
 

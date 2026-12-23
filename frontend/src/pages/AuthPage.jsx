@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import ErrorMessage from '../components/ErrorMessage.jsx';
+import GoogleButton, { googleEnabled } from '../components/GoogleButton.jsx';
 import Logo from '../components/Logo.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function AuthPage() {
-  const { signIn } = useAuth();
+  const { signIn, signInWithGoogle } = useAuth();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
@@ -24,6 +25,11 @@ export default function AuthPage() {
     }
   }
 
+  const google = (credential) => {
+    setError('');
+    signInWithGoogle(credential).catch((err) => setError(err.message));
+  };
+
   return (
     <div className="auth">
       <section className="hero">
@@ -34,6 +40,12 @@ export default function AuthPage() {
       <section className="auth-panel">
         <form className="card" onSubmit={submit}>
           <h2>{isRegister ? 'Create your account' : 'Welcome back'}</h2>
+          {googleEnabled && (
+            <>
+              <GoogleButton onCredential={google} />
+              <div className="divider">or use email</div>
+            </>
+          )}
           {isRegister && (
             <label>Name<input name="name" value={form.name} onChange={change} required /></label>
           )}

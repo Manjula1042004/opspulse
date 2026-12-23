@@ -6,14 +6,20 @@ A website uptime monitor with incident management, built with the MERN stack.
 
 ## Features
 
-- Register and log in (JWT, bcrypt-hashed passwords)
+- Register and log in with email (JWT, bcrypt) or with Google
+- Login rate limiting
 - Add, edit, pause, resume and delete monitors
 - Automatic check every minute, plus "Check now"
 - Incident opened after 3 failures in a row, resolved automatically on recovery
 - Incident workflow: Open → Acknowledged → Resolved, with notes
-- 24-hour uptime percentage and response-time chart
+- 24-hour and 7-day uptime and a response-time chart
 - Live dashboard updates (Socket.io)
 - Public status page that hides URLs and notes
+- Check interval of 1, 5 or 15 minutes per monitor
+- Pop-up alerts in the app, plus Discord or Slack webhook alerts
+- Uptime bars, search, status filter and average response time
+- CSV export of incidents
+- Settings page, light and dark mode, mobile layout
 - Input validation, central error handling and private-address blocking
 
 ## Technologies
@@ -59,6 +65,13 @@ npm install
 
 The frontend uses `http://localhost:5000` by default. To change it, copy `frontend/.env.example` to `frontend/.env`.
 
+## Google sign-in (optional)
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project and configure the OAuth consent screen (External).
+2. Create an OAuth client of type **Web application**.
+3. Add `http://localhost` and `http://localhost:5173` as authorised JavaScript origins.
+4. Put the client ID in `backend/.env` as `GOOGLE_CLIENT_ID` and in `frontend/.env` as `VITE_GOOGLE_CLIENT_ID`, then restart both.
+
 ## Run
 
 Use two terminals:
@@ -99,6 +112,8 @@ Demo data is shown.
 
 - **Three failures before an incident:** avoids false alarms from one network glitch.
 - **SSRF protection:** private and internal addresses are rejected, including after redirects.
+- **Quick confirmation:** after a failure the site is rechecked in 1 minute, even on longer intervals.
+- **Old results ignored:** a check that finishes after the URL changed is discarded.
 - **One open incident per monitor:** enforced by a database index, not only by code.
 
 ## Known limitations
@@ -106,10 +121,11 @@ Demo data is shown.
 - The address check and the request resolve DNS separately, so DNS rebinding is not fully prevented.
 - The scheduler runs inside the API process, so running several instances would duplicate checks.
 - Free hosting that sleeps will pause monitoring.
-- No email or SMS alerts.
-- No login rate limiting or password reset.
+- No email or SMS alerts, and no password reset.
+- Failed webhook alerts are not retried.
+- The dashboard runs one history query per monitor, which would need optimising for many monitors.
 - The login token is kept in browser local storage.
-- Frontend has no automated tests.
+- Frontend tests cover only the formatting helpers.
 
 ## AI development experience
 

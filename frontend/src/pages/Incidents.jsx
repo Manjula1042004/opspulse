@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { download } from '../api/client.js';
 import ErrorMessage from '../components/ErrorMessage.jsx';
 import IncidentCard from '../components/IncidentCard.jsx';
 import { useLiveData } from '../hooks/useLiveData.js';
@@ -10,9 +11,16 @@ export default function Incidents() {
   const [filter, setFilter] = useState('ALL');
   const shown = (data || []).filter((i) => filter === 'ALL' || i.status === filter);
 
+  const [exportError, setExportError] = useState('');
+  const exportCsv = () => download('/incidents/export', 'incidents.csv').catch((err) => setExportError(err.message));
+
   return (
     <>
-      <h1>Incidents</h1>
+      <div className="row between">
+        <h1>Incidents</h1>
+        <button className="btn ghost" onClick={exportCsv}>Export CSV</button>
+      </div>
+      <ErrorMessage>{exportError}</ErrorMessage>
       <div className="row wrap filters">
         {FILTERS.map((f) => (
           <button key={f} className={`btn ${f === filter ? '' : 'ghost'}`} onClick={() => setFilter(f)}>{f}</button>

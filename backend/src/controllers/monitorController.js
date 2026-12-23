@@ -13,38 +13,55 @@ const findOwn = (req) => Monitor.findOne({ _id: req.params.id, user: req.userId 
 const notFound = (res) => res.status(404).json({ message: 'Monitor not found' });
 
 async function list(req, res) {
-  res.json(await Monitor.find({ user: req.userId }).sort('-createdAt'));
+  const monitors = await Monitor.find({ user: req.userId }).sort('-createdAt').lean();
+  // The latest 30 results of each monitor draw the uptime bars
+  const withHistory = await Promise.all(
+    monitors.map(async (monitor) => {
+      const history = await Check.find({ monitor: monitor._id })
+        .sort('-createdAt')
+        .limit(30)
+        .select('isUp responseTime createdAt');
+      return { ...monitor, history: history.reverse() };
+    })
+  );
+  res.json(withHistory);
 }
 
 async function create(req, res) {
-  const { name, url } = req.body || {};
+  const { name, url, interval } = req.body || {};
   if (typeof name !== 'string' || !name.trim() || typeof url !== 'string') {
     return res.status(400).json({ message: 'Name and URL are required' });
   }
   if (!(await isSafeUrl(url.trim()))) return res.status(400).json({ message: URL_ERROR });
 
-  const monitor = await Monitor.create({ user: req.userId, name, url });
+  const monitor = await Monitor.create({ user: req.userId, name, url, interval });
   checkMonitor(monitor).catch((error) => console.error(error.message)); // first check right away
   res.status(201).json(monitor);
 }
 
-// One monitor with its last 24 hours of results
+const percent = (up, total) => (total ? Number(((up / total) * 100).toFixed(2)) : null);
+
+// One monitor with its recent results and uptime
 async function details(req, res) {
   const monitor = await findOwn(req);
   if (!monitor) return notFound(res);
 
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const filter = { monitor: monitor._id, createdAt: { $gte: since } };
-  const [total, up, recent, incidents] = await Promise.all([
+  const week = { monitor: monitor._id, createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } };
+  const [total, up, recent, incidents, weekTotal, weekUp] = await Promise.all([
     Check.countDocuments(filter),
     Check.countDocuments({ ...filter, isUp: true }),
     Check.find(filter).sort('-createdAt').limit(60),
     Incident.find({ monitor: monitor._id }).sort('-createdAt').limit(10),
+    Check.countDocuments(week),
+    Check.countDocuments({ ...week, isUp: true }),
   ]);
 
   res.json({
     monitor,
-    uptime: total ? Number(((up / total) * 100).toFixed(2)) : null,
+    uptime: percent(up, total),
+    uptime7d: percent(weekUp, weekTotal),
     checks: recent.reverse(),
     incidents,
   });
@@ -54,7 +71,8 @@ async function update(req, res) {
   const monitor = await findOwn(req);
   if (!monitor) return notFound(res);
 
-  const { name, url, isPaused } = req.body || {};
+  const { name, url, isPaused, interval } = req.body || {};
+  if (interval !== undefined) monitor.interval = interval;
   if (name !== undefined) {
     if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({ message: 'Name cannot be empty' });

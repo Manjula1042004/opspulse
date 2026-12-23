@@ -20,7 +20,11 @@ function initSocket(server) {
 
 // Tells a user's open screens that something changed
 function notify(userId) {
-  io?.to(String(userId)).emit('changed');
+  sendToUser(userId, 'changed');
 }
 
-module.exports = { initSocket, notify };
+function sendToUser(userId, event, data) {
+  io?.to(String(userId)).emit(event, data);
+}
+
+module.exports = { initSocket, notify, sendToUser };

@@ -15,6 +15,9 @@ export function AuthProvider({ children }) {
 
   // mode is "login" or "register"
   const signIn = async (mode, form) => save(await api(`/auth/${mode}`, { method: 'POST', body: form }));
+  const signInWithGoogle = async (credential) =>
+    save(await api('/auth/google', { method: 'POST', body: { credential } }));
+  const rename = (name) => save({ ...user, name });
   const signOut = () => save(null);
 
   useEffect(() => {
@@ -22,5 +25,5 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('session-expired', signOut);
   }, []);
 
-  return <AuthContext.Provider value={{ user, signIn, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, signIn, signInWithGoogle, rename, signOut }}>{children}</AuthContext.Provider>;
 }
