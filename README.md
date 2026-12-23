@@ -24,7 +24,7 @@ OpsPulse is a website uptime monitor with incident management, built with the ME
 <details>
 <summary><b>Full feature list</b></summary>
 
-- Register and log in with email (JWT, bcrypt) or with Google
+- Register and log in with email 
 - Login rate limiting
 - Add, edit, pause, resume and delete monitors
 - Automatic check every minute, plus "Check now"
